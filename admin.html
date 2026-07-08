@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Panel – Faculty Management</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh;color:#2d3748}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,#1a202c,#2d3748);color:white;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+header h1{font-size:1.35em;display:flex;align-items:center;gap:10px}
+.logout-btn{background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.25);padding:7px 18px;border-radius:8px;cursor:pointer;font-size:.85em;transition:all .2s}
+.logout-btn:hover{background:rgba(255,255,255,.22)}
+
+/* ── LAYOUT ── */
+.container{max-width:1200px;margin:28px auto;padding:0 20px}
+
+/* ── STAT CARDS ── */
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.stat-card{background:white;border-radius:14px;padding:20px 26px;flex:1;min-width:160px;box-shadow:0 2px 12px rgba(0,0,0,.07);border-left:5px solid #667eea;transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card.green{border-color:#38a169}
+.stat-card.orange{border-color:#ed8936}
+.stat-card.purple{border-color:#9f7aea}
+.stat-card h2{font-size:2.4em;font-weight:800;color:#2d3748;line-height:1}
+.stat-card p{color:#718096;font-size:.82em;margin-top:5px}
+
+/* ── CARD ── */
+.card{background:white;border-radius:14px;padding:20px 22px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:22px}
+.card h3{margin-bottom:14px;color:#2d3748;font-size:.95em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+
+/* ── COLLEGE BAR ── */
+.col-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0f4f8}
+.col-row:last-child{border:none}
+.col-name{flex:1;font-size:.9em;color:#4a5568}
+.col-bar{height:11px;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:6px;min-width:6px;transition:width .6s ease}
+.col-count{font-weight:700;color:#2d3748;font-size:.88em;min-width:90px;text-align:right}
+
+/* ── TABLE WRAPPER ── */
+.tbl-wrap{background:white;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);overflow:hidden}
+.tbl-head{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf2f7;flex-wrap:wrap;gap:10px}
+.tbl-head h3{color:#2d3748;font-size:.95em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.search-inp{padding:8px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:.87em;width:230px;outline:none;transition:border-color .2s}
+.search-inp:focus{border-color:#667eea}
+.refresh-btn{background:#667eea;color:white;border:none;border-radius:9px;padding:8px 16px;cursor:pointer;font-size:.84em;font-weight:600;transition:background .2s}
+.refresh-btn:hover{background:#5a67d8}
+
+table{width:100%;border-collapse:collapse;table-layout:fixed}.tbl-wrap{overflow-x:auto}
+thead{background:#f7fafc}
+th{padding:11px 14px;text-align:left;font-size:.75em;text-transform:uppercase;letter-spacing:.05em;color:#718096;font-weight:700;border-bottom:2px solid #edf2f7}
+td{padding:12px 14px;border-bottom:1px solid #f0f4f8;color:#4a5568;font-size:.88em;vertical-align:middle}
+tr:last-child td{border:none}
+tr:hover td{background:#fafbff}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.76em;font-weight:700;background:#ebf4ff;color:#3182ce}
+.chip{display:inline-block;background:#f0fff4;color:#276749;border-radius:10px;padding:3px 10px;font-size:.76em;font-weight:700;border:1px solid #9ae6b4}
+
+/* ── BUTTONS ── */
+.btn-detail{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:7px;padding:6px 14px;cursor:pointer;font-size:.8em;font-weight:700;margin-right:6px;white-space:nowrap;transition:opacity .2s;letter-spacing:.02em}
+.btn-detail:hover{opacity:.85}
+.btn-del{background:#fff5f5;color:#e53e3e;border:1.5px solid #fed7d7;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:.8em;font-weight:600;white-space:nowrap;transition:all .2s}
+.btn-del:hover{background:#e53e3e;color:white;border-color:#e53e3e}
+
+.empty{text-align:center;padding:52px;color:#a0aec0;font-size:.9em}
+
+/* ── LOGIN GATE ── */
+.login-gate{max-width:400px;margin:90px auto;background:white;border-radius:18px;padding:40px;box-shadow:0 8px 32px rgba(0,0,0,.12);text-align:center}
+.login-gate .logo{font-size:2.5em;margin-bottom:12px}
+.login-gate h2{margin-bottom:6px;color:#2d3748;font-size:1.4em}
+.login-gate p{color:#718096;font-size:.88em;margin-bottom:24px}
+.login-gate input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:9px;margin-bottom:12px;font-size:.93em;outline:none;transition:border-color .2s}
+.login-gate input:focus{border-color:#667eea}
+.login-gate button{width:100%;padding:12px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:9px;font-size:1em;cursor:pointer;font-weight:700;letter-spacing:.02em;transition:opacity .2s}
+.login-gate button:hover{opacity:.9}
+.err{color:#e53e3e;font-size:.83em;margin-top:10px}
+#main{display:none}
+
+/* ── MODAL OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:flex-start;justify-content:center;padding:28px 16px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:white;border-radius:18px;width:100%;max-width:920px;box-shadow:0 24px 64px rgba(0,0,0,.35);animation:slideUp .22s ease;margin:auto}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MODAL HEADER ── */
+.modal-hdr{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:22px 28px;border-radius:18px 18px 0 0;display:flex;justify-content:space-between;align-items:flex-start}
+.modal-hdr h2{font-size:1.3em;margin-bottom:6px}
+.modal-hdr .sub{opacity:.88;font-size:.84em;line-height:1.7}
+.close-btn{background:rgba(255,255,255,.18);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.1em;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:background .2s}
+.close-btn:hover{background:rgba(255,255,255,.32)}
+
+/* ── MODAL BODY ── */
+.modal-body{padding:28px}
+.section{margin-bottom:28px}
+.section-title{font-size:.78em;font-weight:800;color:#4a5568;text-transform:uppercase;letter-spacing:.07em;padding-bottom:9px;border-bottom:2px solid #edf2f7;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+
+/* ── INFO GRID ── */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
+.info-box{background:#f7fafc;border-radius:10px;padding:12px 15px;border:1px solid #edf2f7}
+.info-box label{font-size:.68em;color:#718096;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px;font-weight:700}
+.info-box .val{font-size:.9em;color:#2d3748;font-weight:600;word-break:break-all}
+.pwd-row{display:flex;align-items:center;gap:8px}
+.pwd-val{font-family:'Courier New',monospace;font-size:.9em;color:#553c9a;letter-spacing:.05em}
+.eye{background:none;border:none;cursor:pointer;font-size:1.05em;padding:0;line-height:1;opacity:.7;transition:opacity .2s}
+.eye:hover{opacity:1}
+
+/* ── OVERVIEW BADGES ── */
+.ov-badges{display:flex;gap:12px;flex-wrap:wrap}
+.ov-badge{background:white;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 24px;text-align:center;min-width:130px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.ov-badge .num{font-size:2.2em;font-weight:800;color:#667eea;line-height:1}
+.ov-badge .lbl{font-size:.72em;color:#718096;margin-top:4px;font-weight:500}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:7px 16px;border-radius:20px;border:1.5px solid #e2e8f0;background:white;color:#718096;cursor:pointer;font-size:.82em;font-weight:600;transition:all .2s}
+.tab.active{background:#667eea;color:white;border-color:#667eea}
+.tab:hover:not(.active){border-color:#667eea;color:#667eea}
+
+/* ── BATCH BAR ── */
+.batch-bar{background:linear-gradient(135deg,#ebf4ff,#f0fff4);border:1px solid #bee3f8;border-radius:10px;padding:12px 18px;margin-bottom:14px;font-size:.85em;color:#2d3748;line-height:2.1}
+.batch-bar strong{color:#2b6cb0}
+
+/* ── STUDENT TABLE ── */
+.stu-tbl{width:100%;border-collapse:collapse;font-size:.84em}
+.stu-tbl th{background:#f7fafc;padding:10px 12px;text-align:left;color:#718096;font-size:.74em;text-transform:uppercase;font-weight:700;border-bottom:2px solid #e2e8f0;letter-spacing:.04em}
+.stu-tbl td{padding:10px 12px;border-bottom:1px solid #f0f4f8;color:#4a5568}
+.stu-tbl tr:last-child td{border:none}
+.stu-tbl tr:hover td{background:#fafbff}
+.stu-pwd{font-family:'Courier New',monospace;color:#553c9a;cursor:pointer;font-size:.88em;user-select:none}
+.stu-pwd:hover{text-decoration:underline}
+.no-data{text-align:center;color:#a0aec0;padding:32px;font-size:.88em}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN GATE ══════════════════════════════════════════ -->
+<div class="login-gate" id="login-gate">
+  <div class="logo">🎓</div>
+  <h2>Admin Login</h2>
+  <p>Faculty Management System</p>
+  <input type="email"    id="adm-email" placeholder="admin@college.com" value="admin@college.com">
+  <input type="password" id="adm-pass"  placeholder="Password"          value="admin123">
+  <button onclick="adminLogin()">Login</button>
+  <p class="err" id="login-err"></p>
+</div>
+
+<!-- ══ MAIN ════════════════════════════════════════════════ -->
+<div id="main">
+  <header>
+    <h1>🎓 Admin Panel &mdash; Faculty Management</h1>
+    <button class="logout-btn" onclick="doLogout()">⬅ Logout</button>
+  </header>
+
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">         <h2 id="s-total">–</h2>   <p>Total Faculty Registered</p></div>
+      <div class="stat-card green">   <h2 id="s-colleges">–</h2> <p>Colleges Represented</p></div>
+      <div class="stat-card orange">  <h2 id="s-students">–</h2> <p>Total Students Added</p></div>
+      <div class="stat-card purple">  <h2 id="s-batches">–</h2>  <p>Total Batches</p></div>
+      <div class="stat-card" style="border-color:#ed8936;cursor:pointer;" onclick="document.getElementById('reviews-section').scrollIntoView({behavior:'smooth'})">
+        <h2 id="s-reviews">–</h2><p>⭐ Total Reviews</p>
+      </div>
+    </div>
+
+    <!-- College breakdown -->
+    <div class="card">
+      <h3>🏫 College-wise Faculty Count</h3>
+      <div id="college-bd"></div>
+    </div>
+
+    <!-- Faculty table -->
+    <div class="tbl-wrap">
+      <div class="tbl-head">
+        <h3>📋 Registered Faculty List</h3>
+        <div style="display:flex;gap:8px">
+          <input class="search-inp" id="srch" placeholder="Search by name, college, ID..." oninput="filterTable()">
+          <button class="refresh-btn" onclick="loadData()">↺ Refresh</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>#</th>
+          <th>Mentor ID</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>College</th>
+          <th>Batches</th>
+          <th>Students</th>
+          <th>Registered On</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Reviews Section -->
+    <div id="reviews-section" class="tbl-wrap" style="margin-top:28px;">
+      <div class="tbl-head">
+        <h3>⭐ Mentor Reviews</h3>
+        <div style="display:flex;gap:8px;">
+          <input class="search-inp" id="rv-srch" placeholder="Search by mentor, reviewer..." oninput="filterReviews()">
+          <button class="refresh-btn" style="background:#ed8936;" onclick="loadReviews()">↺ Refresh</button>
+        </div>
+      </div>
+      <table style="table-layout:auto;">
+        <thead><tr>
+          <th style="width:30px">#</th>
+          <th style="width:90px">Mentor ID</th>
+          <th style="width:110px">Mentor Name</th>
+          <th style="width:120px">College</th>
+          <th style="width:70px">Rating</th>
+          <th>Review</th>
+          <th style="width:110px">Reviewer Name</th>
+          <th style="width:140px">Reviewer Email</th>
+          <th style="width:90px">Date</th>
+          <th style="width:80px">Action</th>
+        </tr></thead>
+        <tbody id="rv-tbody"><tr><td colspan="10" class="empty">No reviews yet.</td></tr></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ FULL DETAIL MODAL ════════════════════════════════════ -->
+<div class="overlay" id="overlay" onclick="bgClose(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-hdr">
+      <div>
+        <h2 id="m-name">Faculty Details</h2>
+        <div class="sub" id="m-sub"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()" title="Close">✕</button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+let allFaculty = [];
+let currentF   = null;
+
+/* ── LOGIN ─────────────────────────────────────────────────── */
+async function adminLogin() {
+  const email = document.getElementById('adm-email').value.trim();
+  const pass  = document.getElementById('adm-pass').value;
+  try {
+    const r = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const d = await r.json();
+    if (d.status === 'success' && d.role === 'admin') {
+      document.getElementById('login-gate').style.display = 'none';
+      document.getElementById('main').style.display = 'block';
+      loadData();
+      loadReviews();
+    }
+  } catch {
+    document.getElementById('login-err').textContent = 'Server not reachable. Make sure app.py is running.';
+  }
+}
+
+function doLogout() {
+  document.getElementById('login-gate').style.display = '';
+  document.getElementById('main').style.display = 'none';
+  allFaculty = [];
+  currentF   = null;
+}
+
+/* ── LOAD DATA ─────────────────────────────────────────────── */
+async function loadData() {
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch('/admin/faculty-count'),
+      fetch('/admin/faculty')
+    ]);
+    const stats = await r1.json();
+    allFaculty  = await r2.json();
+
+    let totalStu = 0, totalBatch = 0;
+    allFaculty.forEach(f => {
+      totalStu   += (f.total_students || 0);
+      totalBatch += (f.batches || []).length;
+    });
+
+    document.getElementById('s-total').textContent    = stats.total;
+    document.getElementById('s-colleges').textContent = stats.by_college.length;
+    document.getElementById('s-students').textContent = totalStu;
+    document.getElementById('s-batches').textContent  = totalBatch;
+
+    // College breakdown bars
+    const maxC = stats.by_college[0]?.count || 1;
+    document.getElementById('college-bd').innerHTML =
+      stats.by_college.length === 0
+        ? '<p style="color:#a0aec0;font-size:.88em;padding:12px 0">No faculty registered yet.</p>'
+        : stats.by_college.map(c => `
+            <div class="col-row">
+              <span class="col-name">🏫 ${esc(c.college)}</span>
+              <div class="col-bar" style="width:${Math.max(8, (c.count / maxC) * 240)}px"></div>
+              <span class="col-count">${c.count} faculty member${c.count !== 1 ? 's' : ''}</span>
+            </div>`).join('');
+
+    renderTable(allFaculty);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+/* ── RENDER TABLE ──────────────────────────────────────────── */
+function renderTable(data) {
+  const tb = document.getElementById('tbody');
+  if (!data.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="empty">No faculty registered yet.</td></tr>';
+    return;
+  }
+  tb.innerHTML = data.map((f, i) => `
+    <tr>
+      <td style="width:40px">${i + 1}</td>
+      <td style="width:100px"><span class="badge">${esc(f.mentor_id)}</span></td>
+      <td style="width:130px"><strong>${esc(f.name || '—')}</strong></td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82em" title="${esc(f.email)}">${esc(f.email || '—')}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(f.college)}">🏫 ${esc(f.college)}</td>
+      <td style="width:70px;text-align:center"><span class="chip">${(f.batches || []).length}</span></td>
+      <td style="width:70px;text-align:center"><span class="chip">${f.total_students || 0}</span></td>
+      <td style="width:95px;font-size:.8em;color:#718096">${(f.registered_at || '').split(' ')[0]}</td>
+      <td style="width:180px;white-space:nowrap">
+        <button class="btn-detail" onclick="openDetail('${esc(f.mentor_id)}')">🔍 Full Details</button>
+        <button class="btn-del"    onclick="delF(${f.id}, '${esc(f.name || f.mentor_id)}')">🗑 Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+function filterTable() {
+  const q = document.getElementById('srch').value.toLowerCase();
+  renderTable(allFaculty.filter(f =>
+    (f.name      || '').toLowerCase().includes(q) ||
+    (f.college   || '').toLowerCase().includes(q) ||
+    (f.email     || '').toLowerCase().includes(q) ||
+    (f.mentor_id || '').toLowerCase().includes(q)
+  ));
+}
+
+async function delF(id, name) {
+  if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+  await fetch('/admin/faculty/' + id, { method: 'DELETE' });
+  loadData();
+}
+
+/* ── DETAIL MODAL ──────────────────────────────────────────── */
+function openDetail(mentor_id) {
+  currentF = allFaculty.find(f => f.mentor_id === mentor_id);
+  if (!currentF) return;
+  buildModal(currentF);
+}
+
+function buildModal(f) {
+  document.getElementById('m-name').textContent = f.name || f.mentor_id;
+  document.getElementById('m-sub').innerHTML =
+    `<span>📧 ${esc(f.email)}</span> &nbsp;|&nbsp; ` +
+    `<span>🏫 ${esc(f.college)}</span> &nbsp;|&nbsp; ` +
+    `<span>🆔 ${esc(f.mentor_id)}</span>`;
+
+  const batches   = f.batches  || [];
+  const students  = f.students || {};
+
+  // Unique branches from batches
+  const branches = [...new Set(batches.map(b => b.branch).filter(Boolean))];
+
+  // Build merged batch list
+  const batchList = batches.length > 0
+    ? batches.map(b => ({
+        ...b,
+        key: b.key || `${b.year}|${b.branch}|${b.batch}|${b.passedOut}`
+      }))
+    : Object.keys(students).map(k => {
+        const p = k.split('|');
+        return { year: p[0], branch: p[1], batch: p[2], passedOut: p[3], key: k };
+      });
+
+  const totalStu = batchList.reduce((s, b) => s + (students[b.key] || []).length, 0);
+
+  let html = `
+  <!-- Basic Info -->
+  <div class="section">
+    <div class="section-title">👤 Basic Information</div>
+    <div class="info-grid">
+      <div class="info-box"><label>Mentor ID</label><div class="val">${esc(f.mentor_id)}</div></div>
+      <div class="info-box"><label>Full Name</label><div class="val">${esc(f.name || '—')}</div></div>
+      <div class="info-box"><label>Email Address</label><div class="val">${esc(f.email)}</div></div>
+      <div class="info-box"><label>College / Institution</label><div class="val">${esc(f.college)}</div></div>
+      <div class="info-box"><label>Registered On</label><div class="val">${esc(f.registered_at || '—')}</div></div>
+      <div class="info-box">
+        <label>Login Password</label>
+        <div class="pwd-row">
+          <span class="pwd-val" id="fpwd">••••••••</span>
+          <button class="eye" onclick="toggleFPwd()" title="Show/Hide">👁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overview -->
+  <div class="section">
+    <div class="section-title">📊 Overview</div>
+    <div class="ov-badges">
+      <div class="ov-badge"><div class="num">${batchList.length}</div><div class="lbl">Total Batches</div></div>
+      <div class="ov-badge"><div class="num">${branches.length || '—'}</div><div class="lbl">Branches</div></div>
+      <div class="ov-badge"><div class="num">${totalStu}</div><div class="lbl">Students Added</div></div>
+    </div>
+    ${branches.length > 0 ? `<p style="margin-top:14px;font-size:.87em;color:#4a5568"><strong>Branches:</strong> ${branches.map(esc).join(', ')}</p>` : ''}
+  </div>
+
+  <!-- Batch-wise students -->
+  <div class="section">
+    <div class="section-title">🎓 Batch-wise Student Details</div>`;
+
+  if (batchList.length === 0) {
+    html += `<p class="no-data">No batch or student data yet. Data will appear here after the faculty logs in and adds students.</p>`;
+  } else {
+    // Tabs
+    html += '<div class="tabs" id="dtabs">';
+    batchList.forEach((b, i) => {
+      const cnt = (students[b.key] || []).length;
+      html += `<button class="tab ${i === 0 ? 'active' : ''}" onclick="dTab(${i})">
+        ${esc(b.branch || '?')} &nbsp;(${esc(b.year || '?')})
+        <span class="chip" style="margin-left:4px">${cnt}</span>
+      </button>`;
+    });
+    html += '</div>';
+
+    // Panels
+    batchList.forEach((b, i) => {
+      const stuList = students[b.key] || [];
+      let rows = '';
+      if (stuList.length === 0) {
+        rows = `<tr><td colspan="5" class="no-data">No students added in this batch yet.</td></tr>`;
+      } else {
+        stuList.forEach((s, si) => {
+          const spwd = (s.password || '').replace(/'/g, "\\'");
+          rows += `<tr>
+            <td>${si + 1}</td>
+            <td><strong>${esc(s.name || '—')}</strong></td>
+            <td>${esc(s.roll || s.rollNo || s.rollNumber || '—')}</td>
+            <td style="font-size:.85em">${esc(s.email || '—')}</td>
+            <td class="stu-pwd" onclick="toggleStuPwd(this,'${spwd}')" title="Click to show/hide">••••••</td>
+          </tr>`;
+        });
+      }
+      html += `
+      <div class="dpanel" id="dp-${i}" style="${i !== 0 ? 'display:none' : ''}">
+        <div class="batch-bar">
+          <strong>Academic Year:</strong> ${esc(b.year || '—')} &nbsp;|&nbsp;
+          <strong>Branch:</strong> ${esc(b.branch || '—')} &nbsp;|&nbsp;
+          <strong>Batch Start:</strong> ${esc(b.batch || '—')} &nbsp;|&nbsp;
+          <strong>Passout Year:</strong> ${esc(b.passedOut || '—')} &nbsp;|&nbsp;
+          <strong>Total Students:</strong> <span style="color:#276749;font-weight:800">${stuList.length}</span>
+        </div>
+        <table class="stu-tbl">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student Name</th>
+              <th>Roll Number</th>
+              <th>Email Address</th>
+              <th>Password (click 👁 to reveal)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    });
+  }
+
+  html += '</div>';
+  document.getElementById('m-body').innerHTML = html;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function dTab(i) {
+  document.querySelectorAll('.dpanel').forEach((p, j) => p.style.display = j === i ? '' : 'none');
+  document.querySelectorAll('#dtabs .tab').forEach((b, j) => b.classList.toggle('active', j === i));
+}
+
+function toggleFPwd() {
+  const el = document.getElementById('fpwd');
+  const pw = currentF?.password || '(not stored — faculty must re-save config)';
+  el.textContent = el.textContent === '••••••••' ? pw : '••••••••';
+}
+
+function toggleStuPwd(el, pw) {
+  el.textContent = el.textContent === '••••••'
+    ? (pw || '(not stored)')
+    : '••••••';
+}
+
+/* ── MODAL HELPERS ─────────────────────────────────────────── */
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+function bgClose(e)   { if (e.target.id === 'overlay') closeModal(); }
+
+/* ── UTILS ─────────────────────────────────────────────────── */
+function esc(str) {
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ── REVIEWS ────────────────────────────────────────────────── */
+let allReviews = [];
+
+async function loadReviews() {
+  try {
+    const res = await fetch('/admin/reviews');
+    allReviews = await res.json();
+    document.getElementById('s-reviews').textContent = allReviews.length;
+    renderReviews(allReviews);
+  } catch(e) { console.error(e); }
+}
+
+function renderReviews(data) {
+  const tb = document.getElementById('rv-tbody');
+  if (!data.length) {
+    tb.innerHTML = '<tr><td colspan="10" class="empty">No reviews yet.</td></tr>';
+    return;
+  }
+  function stars(n) { return '⭐'.repeat(n) + '☆'.repeat(5-n); }
+  tb.innerHTML = data.map((r, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><span class="badge">${esc(r.mentor_id||'—')}</span></td>
+      <td><strong>${esc(r.mentor_name||'—')}</strong></td>
+      <td style="font-size:.82em;">🏫 ${esc(r.college||'—')}</td>
+      <td style="font-size:1.1em;white-space:nowrap;">${stars(r.rating||0)} <span style="font-size:.75em;color:#718096;">(${r.rating}/5)</span></td>
+      <td style="font-size:.85em;max-width:200px;">${esc(r.review_text||'—')}</td>
+      <td><strong>${esc(r.reviewer_name||'—')}</strong></td>
+      <td style="font-size:.8em;color:#718096;">${esc(r.reviewer_email||'—')}</td>
+      <td style="font-size:.78em;color:#718096;">${(r.submitted_at||'').split(' ')[0]}</td>
+      <td><button class="btn-del" onclick="delReview(${r.id})">🗑 Delete</button></td>
+    </tr>`).join('');
+}
+
+function filterReviews() {
+  const q = document.getElementById('rv-srch').value.toLowerCase();
+  renderReviews(allReviews.filter(r =>
+    (r.mentor_id||'').toLowerCase().includes(q) ||
+    (r.mentor_name||'').toLowerCase().includes(q) ||
+    (r.college||'').toLowerCase().includes(q) ||
+    (r.reviewer_name||'').toLowerCase().includes(q) ||
+    (r.reviewer_email||'').toLowerCase().includes(q) ||
+    (r.review_text||'').toLowerCase().includes(q)
+  ));
+}
+
+async function delReview(id) {
+  if (!confirm('Delete this review? This cannot be undone.')) return;
+  await fetch('/admin/reviews/' + id, { method: 'DELETE' });
+  loadReviews();
+}
+
+/* ── KEYBOARD ──────────────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && document.getElementById('login-gate').style.display !== 'none') adminLogin();
+});
+</script>
+</body>
+</html>
